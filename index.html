@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма регистрации</title>
+    <style>
+        .form-field { margin-bottom: 16px; }
+        .error { color: #d32f2f; font-size: 0.875rem; margin-top: 4px; min-height: 1.2em; }
+        input.invalid { border: 2px solid #d32f2f; }
+        input.valid { border: 2px solid #4caf50; }
+        button { padding: 10px 20px; background: #1976d2; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<form id="registrationForm" novalidate>
+    <div class="form-field">
+        <label for="email">Email</label>
+        <input type="text" id="email" name="email" autocomplete="email">
+        <div id="email-error" class="error" aria-live="polite"></div>
+    </div>
+
+    <div class="form-field">
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password" autocomplete="new-password">
+        <div id="password-error" class="error" aria-live="polite"></div>
+    </div>
+
+    <div class="form-field">
+        <label for="confirm">Подтвердите пароль</label>
+        <input type="password" id="confirm" name="confirm" autocomplete="new-password">
+        <div id="confirm-error" class="error" aria-live="polite"></div>
+    </div>
+
+    <button type="submit" id="submit">Зарегистрироваться</button>
+</form>
+
+<script>
+
+class Validator3000 {
+  _emailInput = null
+  _emailError = null
+  _isValidEmail = null
+
+  _passInput = null
+  _passError = null
+  _isValidPass = null
+
+  _confirmPassInput = null
+  _confirmPassError = null
+  _isValidConfirm = null
+
+  _submitBtn = null
+
+  constructor() {
+    this.initElements()
+    this.createEmailListeners()
+    this.createPassListeners()
+    this.createConfirmListeners()
+    this.createSubmitListener()
+  }
+
+  initElements() {
+    this._emailInput = document.getElementById('email')
+    this._emailError = document.getElementById('email-error')
+
+    this._passInput = document.getElementById('password')
+    this._passError = document.getElementById('password-error')
+
+    this._confirmPassInput = document.getElementById('confirm')
+    this._confirmPassError = document.getElementById('confirm-error')
+
+    this._submitBtn = document.getElementById('submit')
+  }
+
+  checkPass(value) {
+    return /(?=.*[0-9])(?=.*[!@#$%^&*])(?=.*[a-z])(?=.*[A-Z])[0-9a-zA-Z!@#$%^&*]{8,}/g.test(value)
+  }
+
+  createEmailListeners() {
+    this._emailInput.addEventListener('input', () => {
+      if (this.isValidEmail !== null) {
+        this.isValidEmail = null
+      }
+    })
+
+    this._emailInput.addEventListener('blur', (e) => {
+      this.isValidEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(e.target.value)
+    })
+  }
+
+  createPassListeners() {
+    this._passInput.addEventListener('input', (e) => {
+      this.isValidPass = this.checkPass(e.target.value)
+    })
+
+    this._passInput.addEventListener('blur', (e) => {
+      this.isValidPass = this.checkPass(e.target.value)
+    })
+  }
+
+  createConfirmListeners() {
+    this._confirmPassInput.addEventListener('input', (e) => {
+      this.isValidConfirm = this.isValidPass && e.target.value === this._passInput.value
+    })
+
+    this._confirmPassInput.addEventListener('blur', (e) => {
+      this.isValidConfirm = this.isValidPass && e.target.value === this._passInput.value
+    })
+  }
+
+  createSubmitListener() {
+    document.getElementById('registrationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!this.isValidEmail) {
+        this._emailInput.focus();
+        return;
+      }
+
+      if (!this.isValidPass) {
+        this._passInput.focus();
+        return;
+      }
+
+      if (!this.isValidConfirm) {
+        this._confirmPassInput.focus();
+        return;
+      }
+
+      alert('Всё вери гуд найс');
+    });
+  }
+
+  set isValidEmail(value) {
+    this._isValidEmail = value
+
+    if (value === null) {
+      this._emailError.textContent = ''
+      this._emailInput.classList.remove('invalid')
+      this._emailInput.classList.remove('valid')
+      return
+    }
+
+    this._emailInput.classList.toggle('invalid', !value);
+    this._emailInput.classList.toggle('valid', value);
+    this._emailInput.setAttribute('aria-invalid', !value);
+    this._emailError.textContent = value ? '' : 'Некорректный email'
+  }
+
+  get isValidEmail() {
+    return this._isValidEmail
+  }
+
+  set isValidPass(value) {
+    this._isValidPass = value
+
+    if (value === null) {
+      this._passError.textContent = ''
+      this._passInput.classList.remove('invalid')
+      this._passInput.classList.remove('valid')
+      return
+    }
+    this._passInput.classList.toggle('invalid', !value);
+    this._passInput.classList.toggle('valid', value);
+    this._passInput.setAttribute('aria-invalid', !value);
+    this._passError.textContent = value ? '' : 'Пароль должен содержать цифры, латинские буквы разного регистра, спец знаки и быть не короче 8 символов'
+
+    if (this._confirmPassInput.value && this._confirmPassInput.value !== this._passInput.value) {
+      this.isValidConfirm = false
+    }
+
+  }
+
+  get isValidPass() {
+    return this._isValidPass
+  }
+
+  set isValidConfirm(value) {
+    this._isValidConfirm = value
+
+    if (value === null) {
+      this._confirmPassError.textContent = ''
+      this._confirmPassInput.classList.remove('invalid')
+      this._confirmPassInput.classList.remove('valid')
+      return
+    }
+    this._confirmPassInput.classList.toggle('invalid', !value);
+    this._confirmPassInput.classList.toggle('valid', value);
+    this._confirmPassInput.setAttribute('aria-invalid', !value);
+
+
+    this._confirmPassError.textContent = value ? '' : this.isValidPass ? 'Пароли не совпадают' : 'Некорректный пароль'
+
+  }
+
+  get isValidConfirm() {
+    return this._isValidConfirm
+  }
+
+}
+
+new Validator3000()
+</script>
+
+</body>
+</html>
